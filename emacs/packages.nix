@@ -147,7 +147,6 @@ in
           add-node-modules-path
           nix-ts-mode
           markdown-mode
-          pkl-mode
           kotlin-mode
           applescript-mode
           mermaid-mode
@@ -213,6 +212,7 @@ in
         # Custom packages from overlay
         inherit (ecpkgs)
           evil-ghostel
+          pkl-ts-mode
           ;
 
         # Tree-sitter grammars (for Emacs 29+ built-in tree-sitter)

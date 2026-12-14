@@ -1258,7 +1258,7 @@ Lets you auto-format source code in many languages using the same command for al
     		  (prog-mode . format-all-ensure-formatter))
        :config
        (unless (assoc "Pkl" language-id--definitions)
-         (push '("Pkl" pkl-mode) language-id--definitions))
+         (push '("Pkl" pkl-ts-mode) language-id--definitions))
        (define-format-all-formatter pkl
          (:executable "pkl")
          (:install)
@@ -1533,21 +1533,30 @@ A simple major mode to provide .env files with color highlighting
             (puthash uri file rdmacs--lspkl-source-files))))
 
     (defun rdmacs/pkl-mode-setup ()
-      "Configure indentation, then start lspkl or mark a cached source read-only."
-      (setq-local tab-width 2
-                  indent-tabs-mode nil)
+      "Set the tab width, then start lspkl or mark a cached source read-only."
+      (setq-local tab-width 2)
       (if (rdmacs--lspkl-source-file-p)
           (read-only-mode 1)
         (lsp-deferred)))
 
-    (use-package pkl-mode
-      :mode
-      (("\\.pkl\\'" . pkl-mode)
-       ("PklProject" . pkl-mode))
-      :hook (pkl-mode . rdmacs/pkl-mode-setup))
+    (use-package pkl-ts-mode
+      :mode ("\\.\\(?:pkl\\|pcf\\)\\'" "/PklProject\\'")
+      :hook (pkl-ts-mode . rdmacs/pkl-mode-setup))
+
+    (with-eval-after-load 'treesit-fold
+      (add-to-list 'treesit-fold-range-alist
+                   '(pkl-ts-mode
+                     (objectBody . treesit-fold-range-seq)
+                     (classBody . treesit-fold-range-seq)
+                     (argumentList . treesit-fold-range-seq)
+                     (parameterList . treesit-fold-range-seq)
+                     (mlStringLiteralExpr . treesit-fold-range-seq)
+                     (blockComment . treesit-fold-range-c-like-comment)
+                     (docComment . treesit-fold-range-c-like-comment)
+                     (lineComment . treesit-fold-range-c-like-comment))))
 
     (with-eval-after-load 'lsp-mode
-      (add-to-list 'lsp-language-id-configuration '(pkl-mode . "pkl"))
+      (add-to-list 'lsp-language-id-configuration '(pkl-ts-mode . "pkl"))
       (lsp-register-client
        (make-lsp-client
         :new-connection (lsp-stdio-connection "lspkl")

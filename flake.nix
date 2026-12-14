@@ -65,6 +65,11 @@
       url = "github:konrad1977/swift-development";
       flake = false;
     };
+
+    "emacs-pkl-ts-mode" = {
+      url = "github:rohan-datar/pkl-ts-mode";
+      flake = false;
+    };
   };
 
   outputs =

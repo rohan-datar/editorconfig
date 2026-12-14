@@ -50,6 +50,22 @@
         "type": "github"
       }
     },
+    "emacs-pkl-ts-mode": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797221606,
+        "narHash": "sha256-eLL14uNvdPJHFK3qdBHvTJ7vHQB8bvkl7aFuyjvohR8=",
+        "owner": "rohan-datar",
+        "repo": "pkl-ts-mode",
+        "rev": "1f72e6eb29caeb1c3d8772a5d78b14eb131d517f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rohan-datar",
+        "repo": "pkl-ts-mode",
+        "type": "github"
+      }
+    },
     "emacs-swift-development": {
       "flake": false,
       "locked": {
@@ -289,6 +305,7 @@
     "root": {
       "inputs": {
         "emacs-overlay": "emacs-overlay",
+        "emacs-pkl-ts-mode": "emacs-pkl-ts-mode",
         "emacs-swift-development": "emacs-swift-development",
         "flake-parts": "flake-parts",
         "llm-agents": "llm-agents",
