@@ -181,7 +181,6 @@ in
           # Org mode
           toc-org
           org-superstar
-          visual-fill-column
           ob-mermaid
 
           # Other packages

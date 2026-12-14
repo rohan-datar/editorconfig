@@ -70,7 +70,6 @@
   - [[#org-superstar][Org Superstar]]
   - [[#source-code-block-tag-expansion][Source Code Block Tag Expansion]]
   - [[#org-babel][Org Babel]]
-  - [[#center-org-buffers][Center Org Buffers]]
 - [[#other-packages][Other packages]]
   - [[#undo][Undo]]
   - [[#markdown-mode][Markdown Mode]]
@@ -2011,12 +2010,46 @@ We use an Org mode document for our Emacs configuration because it provides:
 
 ** LaTeX Previews
 Render LaTeX previews at 150% of the default size for easier reading alongside
-the surrounding text. Change only the scale, preserving Org's other preview options.
+the surrounding text.
 
 #+begin_src emacs-lisp
     (with-eval-after-load 'org
       (setq org-format-latex-options
             (plist-put org-format-latex-options :scale 1)))
+#+end_src
+
+Render every LaTeX fragment the first time an Org buffer appears in a window.
+Waiting for display, rather than using ~org-startup-with-latex-preview~, keeps
+Org Agenda from compiling fragments for every agenda file it loads in the
+background. Preview images are cached in one place instead of an =ltximg/=
+directory next to each Org file.
+
+#+begin_src emacs-lisp
+    (setq org-preview-latex-image-directory
+          (expand-file-name "~/.cache/emacs/org-latex-preview/"))
+
+    (defun rdmacs--org-preview-latex-buffer (buffer)
+      "Render all LaTeX fragments in BUFFER if it is still live."
+      (when (buffer-live-p buffer)
+        (with-current-buffer buffer
+          (org-latex-preview '(16)))))
+
+    (defun rdmacs--org-preview-latex-when-shown (window)
+      "Render LaTeX fragments once the buffer in WINDOW is first displayed."
+      (let ((buffer (window-buffer window)))
+        (with-current-buffer buffer
+          (remove-hook 'window-buffer-change-functions
+                       #'rdmacs--org-preview-latex-when-shown t))
+        ;; Run outside the window-change hook, which executes during redisplay.
+        (run-at-time 0 nil #'rdmacs--org-preview-latex-buffer buffer)))
+
+    (defun rdmacs/org-preview-latex-on-open ()
+      "Arrange for LaTeX fragments to render when this buffer is displayed."
+      (when (and buffer-file-name (display-graphic-p))
+        (add-hook 'window-buffer-change-functions
+                  #'rdmacs--org-preview-latex-when-shown nil t)))
+
+    (add-hook 'org-mode-hook #'rdmacs/org-preview-latex-on-open)
 #+end_src
 
 **  Org Knowledge Base
@@ -2063,8 +2096,6 @@ checkout continue to start normally.
   (let ((inbox (expand-file-name "inbox.org" rdmacs/org-notes-directory))
         (journal (expand-file-name "journal.org" rdmacs/org-notes-directory)))
     (setq org-directory rdmacs/org-notes-directory
-          org-preview-latex-image-directory
-          (expand-file-name "~/.cache/emacs/org-latex-preview/")
           org-default-notes-file inbox
           org-link-file-path-type 'relative
           org-use-sub-superscripts '{}
@@ -2137,18 +2168,6 @@ This allows creating files from org mode source blocks. Some languages have addi
     (org-babel-do-load-languages
      'org-babel-load-languages
      '((mermaid . t)))
-#+end_src
-
-** Center Org Buffers
-We use visual-fill-column to center org-mode buffers for a more pleasing writing experience as it centers the contents of the buffer horizontally to seem more like you are editing a document.
-#+begin_src emacs-lisp
-(defun rdmacs/org-mode-visual-fill ()
-  (setq visual-fill-column-width 100
-        visual-fill-column-center-text t)
-  (visual-fill-column-mode 1))
-
-(use-package visual-fill-column
-  :hook (org-mode . rdmacs/org-mode-visual-fill))
 #+end_src
 
 
