@@ -1257,10 +1257,20 @@ Lets you auto-format source code in many languages using the same command for al
        :hook ((prog-mode . format-all-mode)
     		  (prog-mode . format-all-ensure-formatter))
        :config
+       (unless (assoc "Pkl" language-id--definitions)
+         (push '("Pkl" pkl-mode) language-id--definitions))
+       (define-format-all-formatter pkl
+         (:executable "pkl")
+         (:install)
+         (:languages "Pkl")
+         (:features)
+         (:format (format-all--buffer-hard '(0 11) nil '("PklProject")
+                                           executable "format" "-")))
        (setq-default format-all-formatters
     				 '(("C" clang-format)
     				   ("Shell" (shfmt "-i" "-w" "2" "-s"))
     				   ("Nix" nixfmt)
+    				   ("Pkl" pkl)
     				   ("Rust" rustfmt)
     				   ("Lua" stylua)
     				   ("Swift" swiftformat))))
