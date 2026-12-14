@@ -1491,12 +1491,59 @@ A simple major mode to provide .env files with color highlighting
 #+end_src
 
 *** Pkl
-For .pkl files
 #+begin_src emacs-lisp
+    (defconst rdmacs--lspkl-source-directory
+      (expand-file-name "~/.cache/emacs/lspkl/")
+      "Where read-only copies of lspkl:// sources are written.")
+
+    (defvar rdmacs--lspkl-source-files (make-hash-table :test #'equal)
+      "Map from lspkl:// URI to the file written for it this session.")
+
+    (defun rdmacs--lspkl-source-file-p ()
+      "Return non-nil when the current buffer visits a cached lspkl:// source."
+      (and buffer-file-name
+           (file-in-directory-p buffer-file-name rdmacs--lspkl-source-directory)))
+
+    (defun rdmacs--lspkl-resolve-uri (uri)
+      "Return a local file holding the source that lspkl serves for URI."
+      (or (gethash uri rdmacs--lspkl-source-files)
+          (let* ((workspace (or (lsp-find-workspace 'lspkl)
+                                (user-error "Cannot load %s: lspkl is not running" uri)))
+                 (contents (with-lsp-workspace workspace
+                             (lsp-request "pkl/fileContents" `(:uri ,uri))))
+                 (name (file-name-nondirectory (url-unhex-string uri)))
+                 (file (expand-file-name
+                        (if (string-suffix-p ".pkl" name) name (concat name ".pkl"))
+                        (expand-file-name (substring (md5 uri) 0 12)
+                                          rdmacs--lspkl-source-directory))))
+            (unless (stringp contents)
+              (user-error "Cannot load %s: lspkl returned no source" uri))
+            (make-directory (file-name-directory file) t)
+            (with-temp-file file (insert contents))
+            (puthash uri file rdmacs--lspkl-source-files))))
+
+    (defun rdmacs/pkl-mode-setup ()
+      "Configure indentation, then start lspkl or mark a cached source read-only."
+      (setq-local tab-width 2
+                  indent-tabs-mode nil)
+      (if (rdmacs--lspkl-source-file-p)
+          (read-only-mode 1)
+        (lsp-deferred)))
+
     (use-package pkl-mode
       :mode
       (("\\.pkl\\'" . pkl-mode)
-       ("PklProject" . pkl-mode)))
+       ("PklProject" . pkl-mode))
+      :hook (pkl-mode . rdmacs/pkl-mode-setup))
+
+    (with-eval-after-load 'lsp-mode
+      (add-to-list 'lsp-language-id-configuration '(pkl-mode . "pkl"))
+      (lsp-register-client
+       (make-lsp-client
+        :new-connection (lsp-stdio-connection "lspkl")
+        :activation-fn (lsp-activate-on "pkl")
+        :uri-handlers (lsp-ht ("lspkl" #'rdmacs--lspkl-resolve-uri))
+        :server-id 'lspkl)))
 #+end_src
 
 *** Kotlin

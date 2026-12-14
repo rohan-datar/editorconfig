@@ -67,6 +67,9 @@ in
         mermaid-cli
         ;
 
+      inherit (pkgs) pkl;
+      lspkl = inputs.lspkl.packages.${pkgs.stdenv.hostPlatform.system}.lspkl;
+
       # Full TeX Live distribution for AUCTeX, with GUI apps filtered out.
       # Same derivation as the texliveCombined flake output, so the system
       # PATH copy and this wrapper copy share one store path.
