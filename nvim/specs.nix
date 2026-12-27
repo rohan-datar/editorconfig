@@ -300,7 +300,7 @@ in
     })
     ++ optionals config.specs.debuggers.enable (values {
       inherit (pkgs)
-        lldb
+        # lldb
         gdb
         delve
         ;

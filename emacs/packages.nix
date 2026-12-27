@@ -58,7 +58,7 @@ in
 
         # Debuggers (for dap-mode)
         delve # Go debugger (dlv)
-        lldb
+        # lldb
 
         # preview-latex: pdf2dsc for the PDF2DSC preview pipeline
         ghostscript

@@ -94,7 +94,7 @@
 
             # Debuggers
             pkgs.delve # go (dlv dap)
-            pkgs.lldb # c/c++/rust (lldb-dap)
+            # pkgs.lldb # c/c++/rust (lldb-dap)
 
             # LaTeX toolchain (latexmk, chktex); same store path as rdmacs
             self'.packages.texliveCombined
