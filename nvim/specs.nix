@@ -7,6 +7,18 @@ inputs:
   ...
 }:
 let
+  # nixpkgs fetches mfussenegger's plugins from Codeberg, whose outages break every
+  # build that includes them. Use the author's GitHub mirrors.
+  fromGitHub =
+    plugin: rev: hash:
+    plugin.overrideAttrs {
+      src = pkgs.fetchFromGitHub {
+        owner = "mfussenegger";
+        repo = plugin.pname;
+        inherit rev hash;
+      };
+    };
+
   # nixpkgs builds rustaceanvim from its LuaRocks rock, whose busted specs spawn
   # rust-analyzer; that never finishes indexing in nix's darwin build sandbox, so
   # the plugin's build fails (flakily) on macOS. Note the specs run in the inner
@@ -14,7 +26,13 @@ let
   # overrideAttrs on the wrapper does not skip them. Build the plugin straight
   # from the upstream tag instead: it ships no test suite.
   vp = pkgs.vimPlugins.extend (
-    _final: _prev: {
+    _final: prev: {
+      nvim-lint =
+        fromGitHub prev.nvim-lint "232133d6aac0863e839abd81260c37da4c03f051"
+          "sha256-wDdDK+a8Rw1MhWL066jmnuDvHoUXGtdSq61ngpZ4soU=";
+      nvim-dap =
+        fromGitHub prev.nvim-dap "844fb68fb8716fb85e68e133668f4f195ac7aa5f"
+          "sha256-Niy5bMAILa6TGH3uNyni7HGoiMdW4Zv4jdq5422R4i0=";
       rustaceanvim = pkgs.vimUtils.buildVimPlugin {
         pname = "rustaceanvim";
         version = "9.2.2";
